@@ -197,6 +197,21 @@ def _ruby(f):
         f.add("ruby", d, v, "rvm", hint=f"rvm remove {v}")
 
 
+def _flutter(f):
+    """FVM keeps a full Flutter SDK per version; aliases are not separate installs."""
+    root = os.environ.get("FVM_CACHE_PATH") or J(HOME, "fvm", "versions")
+    for d in glob.glob(J(root, "*")):
+        if is_link(d):
+            continue
+        try:
+            with open(J(d, "version"), encoding="utf-8") as fh:
+                version = fh.read().strip()
+        except (OSError, UnicodeError):
+            continue
+        if re.fullmatch(r"\d+\.\d+\.\d+", version):
+            f.add("flutter", d, version, "fvm", fix=["fvm", "remove", os.path.basename(d)])
+
+
 def _android(f):
     """SDK components pile up: one NDK, build-tools and emulator image per version a project wanted."""
     sdks = [os.environ.get("ANDROID_HOME"), os.environ.get("ANDROID_SDK_ROOT"), J(LOCAL, "Android", "Sdk"),
@@ -237,7 +252,7 @@ def conda_envs(conda):
 def find_all(conda):
     f = _Found()
     for fn in (lambda: _managers(f), lambda: _python(f, conda), lambda: _node(f), lambda: _go(f), lambda: _rust(f), lambda: _dotnet(f),
-               lambda: _java(f), lambda: _ruby(f), lambda: _android(f)):
+               lambda: _java(f), lambda: _ruby(f), lambda: _flutter(f), lambda: _android(f)):
         fn()
     return list(f.items.values()) + conda_envs(conda)
 
@@ -249,6 +264,7 @@ SERIES = {
     "dotnet-sdk": lambda t: (t[0], t[1], t[2] // 100),  # SDK feature band, e.g. 8.0.4xx
     "java": lambda t: t[:1],
     "ruby": lambda t: t[:2],
+    "flutter": lambda t: t[:2],
     "android-ndk": lambda t: t[:1],
     "android-build-tools": lambda t: t[:1],
 }

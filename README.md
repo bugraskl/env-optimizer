@@ -68,7 +68,7 @@ By default project folders are searched under your home directory. Point it else
 | .NET / JVM | .NET SDKs, JDKs (IntelliJ downloads, sdkman, Temurin, Zulu, Corretto, Microsoft, Oracle...) | NuGet, Maven, Gradle caches and wrapper distributions, Coursier, Ivy |
 | Ruby | rbenv, rvm, mise, asdf | Bundler |
 | PHP | | Composer |
-| Mobile | Android NDKs, build-tools and emulator images | Dart/Flutter pub, CocoaPods, Xcode DerivedData |
+| Mobile | Flutter SDKs managed by FVM (`~/fvm/versions` or `FVM_CACHE_PATH`), Android NDKs, build-tools and emulator images | Dart/Flutter pub, CocoaPods, Xcode DerivedData |
 | Game dev | | Unity package and asset downloads |
 
 Project folders: `node_modules`, any Python venv (`pyvenv.cfg`), and `target/` next to a `Cargo.toml`.
